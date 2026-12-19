@@ -15,6 +15,10 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   test:
     name: Run tests
@@ -48,5 +52,4 @@ jobs:
           channel: stable
           bins: cargo-hack
           components: clippy,rustfmt
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2
