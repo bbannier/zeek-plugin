@@ -1,2 +1,7 @@
 [template]
 no_workspace = true
+
+[placeholders.description]
+type = "string"
+prompt = "Project description (optional)"
+default = ""

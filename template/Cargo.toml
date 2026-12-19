@@ -2,6 +2,9 @@
 name = "{{ project-name }}"
 edition = "2024"
 publish = false
+{%- if description != "" %}
+description = "{{ description }}"
+{%- endif %}
 
 [lib]
 crate-type = ["dylib"]
