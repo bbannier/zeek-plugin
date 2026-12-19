@@ -1,0 +1,31 @@
+[package]
+name = "zeek"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["macros"]
+
+## Enables macros for exposing Rust functions and types to Zeek.
+macros = ["dep:zeek_macros"]
+
+[dependencies]
+zeek_macros = { path = "../crates/zeek_macros", optional = true }
+zeek_build = { path = "../crates/zeek_build" }
+zeek-ffi = { path = "../vendor/zeek-more-serializers/rust/vendor/zeek-ffi/" }
+document-features = "0.2.12"
+
+[lints]
+workspace = true
+
+[workspace]
+# TODO(bbannier): Absorb above zeek* crates into this workspace.
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+needless_doctest_main = "allow"
+missing_panics_doc = "allow"
+unwrap_used = "deny"
+ignored_unit_patterns = "deny"
+clone_on_ref_ptr = "deny"
+redundant_clone = "deny"
