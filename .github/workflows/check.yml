@@ -70,5 +70,5 @@ jobs:
           components: clippy,rustfmt
       - name: Fix up Git permissions
         run: |
-          git config --global --add safe.directory ${{ github.workspace }}
+          git config --global --add safe.directory '*'
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2
