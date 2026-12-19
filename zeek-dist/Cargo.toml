@@ -1,5 +1,5 @@
 [package]
-name = "zeek-xtask"
+name = "zeek-dist"
 version = "0.1.0"
 edition = "2024"
 
