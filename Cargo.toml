@@ -11,22 +11,22 @@ doctest = false
 default = ["macros"]
 
 ## Enables macros for exposing Rust functions and types to Zeek.
-macros = ["dep:zeek_macros"]
+macros = ["dep:zeek-macros"]
 
 [dependencies]
 document-features = "0.2.12"
 zeek-ffi = { workspace = true}
-zeek_macros = { workspace = true, optional = true }
+zeek-macros = { workspace = true, optional = true }
 
 [lints]
 workspace = true
 
 [workspace]
 members = [
-  "zeek_build",
+  "zeek-build",
   "zeek-ffi",
-  "zeek_macros",
-  "zeek_macros_impl",
+  "zeek-macros",
+  "zeek-macros-impl",
   "zeek-ffi/tests/runner",
   "zeek-ffi/tests/test-plugin",
   "zeek-xtask",
@@ -34,8 +34,8 @@ members = [
 
 [workspace.dependencies]
 test-plugin = { path = "zeek-ffi/tests/test-plugin" }
-zeek_macros = { path = "zeek_macros" }
-zeek_macros_impl = { path = "zeek_macros_impl" }
+zeek-macros = { path = "zeek-macros" }
+zeek-macros-impl = { path = "zeek-macros-impl" }
 zeek-ffi = { path = "zeek-ffi" }
 cxx = { version = "1.0.194", features = ["c++20"] }
 derivative = "2.2.0"
