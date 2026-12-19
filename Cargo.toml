@@ -15,7 +15,7 @@ macros = ["dep:zeek-macros"]
 
 [dependencies]
 document-features = "0.2.12"
-zeek-ffi = { workspace = true}
+zeek-ffi = { workspace = true }
 zeek-macros = { workspace = true, optional = true }
 
 [lints]

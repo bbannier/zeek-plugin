@@ -9,7 +9,7 @@ test = false
 doctest = false
 
 [dependencies]
-zeek-macros-impl = { workspace = true}
+zeek-macros-impl = { workspace = true }
 zeek-ffi = { workspace = true, features = [], default-features = false }
 
 [lints]
