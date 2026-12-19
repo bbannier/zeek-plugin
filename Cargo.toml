@@ -27,13 +27,13 @@ members = [
   "zeek-ffi",
   "zeek-macros",
   "zeek-macros-impl",
-  "zeek-ffi/tests/runner",
-  "zeek-ffi/tests/test-plugin",
+  "zeek-ffi/tests/zeek-ffi-test-runner",
+  "zeek-ffi/tests/zeek-ffi-test-plugin",
   "zeek-dist",
 ]
 
 [workspace.dependencies]
-test-plugin = { path = "zeek-ffi/tests/test-plugin" }
+zeek-ffi-test-plugin = { path = "zeek-ffi/tests/zeek-ffi-test-plugin" }
 zeek-macros = { path = "zeek-macros" }
 zeek-macros-impl = { path = "zeek-macros-impl" }
 zeek-ffi = { path = "zeek-ffi" }

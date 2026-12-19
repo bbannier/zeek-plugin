@@ -9,7 +9,7 @@ mod tests {
 
     #[test]
     fn plugin_tests() {
-        xtask(&["dist", "test-plugin"]);
+        xtask(&["dist", "zeek-ffi-test-plugin"]);
         let dist_dir = xtask(&["dist-dir"]).trim().to_owned();
 
         let proptest_cases = env::var("PROPTEST_CASES").unwrap_or_else(|_| "10000".to_string());
