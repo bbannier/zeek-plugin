@@ -1,6 +1,7 @@
 [package]
 name = "{{project-name}}"
 edition = "2024"
+publish = false
 
 [lib]
 crate-type = ["dylib"]
