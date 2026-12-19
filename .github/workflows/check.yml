@@ -54,11 +54,17 @@ jobs:
   pre-commit:
     name: Run pre-commit hooks
     runs-on: ubuntu-latest
+    container:
+      image: "zeek/zeek:9.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y cmake g++ libssl-dev libpcap-dev
       - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
         with:
           channel: stable
