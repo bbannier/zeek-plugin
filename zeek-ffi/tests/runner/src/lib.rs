@@ -36,7 +36,7 @@ mod tests {
     fn xtask(args: &[&str]) -> String {
         let output = Command::new("cargo")
             .arg("run")
-            .args(["--package", "zeek-xtask", "--"])
+            .args(["--package", "zeek-dist", "--"])
             .args(args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
