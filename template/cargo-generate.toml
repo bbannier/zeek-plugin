@@ -1,6 +1,9 @@
 [template]
 no_workspace = true
 
+[template.renames]
+"Cargo.toml.liquid" = "Cargo.toml"
+
 [placeholders.description]
 type = "string"
 prompt = "Project description (optional)"

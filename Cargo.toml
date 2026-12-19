@@ -22,7 +22,6 @@ zeek-macros = { workspace = true, optional = true }
 workspace = true
 
 [workspace]
-exclude = ["template"]
 members = [
   "zeek-build",
   "zeek-ffi",
