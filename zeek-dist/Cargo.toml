@@ -1,0 +1,20 @@
+[package]
+name = "zeek-dist"
+version = "0.1.0"
+edition = "2024"
+description = "Tooling to assemble output from zeek-macros into canonical Zeek plugin shape"
+
+[lib]
+
+[[bin]]
+name = "zeek-dist"
+
+[dependencies]
+anyhow = { workspace = true }
+cargo_metadata = { workspace = true }
+cargo_toml = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true

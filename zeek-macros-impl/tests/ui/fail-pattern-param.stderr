@@ -1,0 +1,5 @@
+error: bif parameters must be simple identifiers
+ --> tests/ui/fail-pattern-param.rs:4:12
+  |
+4 | pub fn bad((a, b): (u64, u64)) -> bool {
+  |            ^^^^^^

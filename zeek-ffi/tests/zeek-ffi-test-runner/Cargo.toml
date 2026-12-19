@@ -1,0 +1,15 @@
+[package]
+name = "zeek-ffi-test-runner"
+description = "Runner for the tests in zeek-ffi-test-plugin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+doc = false
+
+[dev-dependencies]
+zeek-ffi-test-plugin = { workspace = true }
+
+[lints]
+workspace = true

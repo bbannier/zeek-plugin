@@ -1,0 +1,16 @@
+error[E0277]: the trait bound `NotClone: Clone` is not satisfied
+ --> tests/ui/fail-mut-opaque-not-clone.rs:6:38
+  |
+6 | pub fn bad(_x: &mut zeek_ffi::Opaque<NotClone>) -> bool {
+  |                                      ^^^^^^^^ the trait `Clone` is not implemented for `NotClone`
+  |
+note: required by a bound in `assert_clone`
+ --> tests/ui/fail-mut-opaque-not-clone.rs:6:16
+  |
+6 | pub fn bad(_x: &mut zeek_ffi::Opaque<NotClone>) -> bool {
+  |                ^ required by this bound in `assert_clone`
+help: consider annotating `NotClone` with `#[derive(Clone)]`
+  |
+3 + #[derive(Clone)]
+4 | struct NotClone;
+  |

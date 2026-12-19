@@ -1,0 +1,18 @@
+[package]
+name = "all-types"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["dylib"]
+test = false
+doctest = false
+
+[dependencies]
+zeek-plugin = { path = "../.." }
+
+[build-dependencies]
+zeek-build = { path = "../../zeek-build" }
+
+[workspace]
+members = [".xtask"]

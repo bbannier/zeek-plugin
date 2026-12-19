@@ -1,0 +1,6 @@
+[package]
+build_command = cargo xtask && cargo clean
+test_command = btest -dj testing/
+{%- if description != "" %}
+summary = "{{ description }}"
+{%- endif %}

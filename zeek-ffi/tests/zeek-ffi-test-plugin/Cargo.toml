@@ -1,0 +1,27 @@
+[package]
+name = "zeek-ffi-test-plugin"
+description = "Zeek plugin which when loaded runs fixed tests"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[package.metadata.zeek_plugin]
+scripts = ["run.zeek"]
+
+[dependencies]
+ctor = { workspace = true }
+cxx = { workspace = true }
+proptest = { workspace = true }
+zeek-ffi = { workspace = true, features = ["proptest"] }
+
+[build-dependencies]
+cargo-emit = "0.2.1"
+
+[lib]
+crate-type = ["dylib"]
+test = false
+doctest = false
+doc = false
+
+[lints]
+workspace = true

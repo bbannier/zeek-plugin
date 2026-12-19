@@ -1,0 +1,15 @@
+[template]
+no_workspace = true
+
+[template.renames]
+"Cargo.toml.liquid" = "Cargo.toml"
+
+[placeholders.description]
+type = "string"
+prompt = "Project description (optional)"
+default = ""
+
+[placeholders.zeek_module_name]
+type = "string"
+prompt = "Zeek module name (optional)"
+default = "myplugin"

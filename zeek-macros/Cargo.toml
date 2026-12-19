@@ -1,0 +1,16 @@
+[package]
+name = "zeek-macros"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+zeek-macros-impl = { workspace = true }
+zeek-ffi = { workspace = true, features = [], default-features = false }
+
+[lints]
+workspace = true

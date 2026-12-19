@@ -1,0 +1,5 @@
+error: bif functions cannot take `self`
+ --> tests/ui/fail-self-param.rs:7:16
+  |
+7 |     pub fn bad(&self) -> bool {
+  |                ^

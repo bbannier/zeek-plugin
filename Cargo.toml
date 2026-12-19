@@ -1,0 +1,73 @@
+[package]
+name = "zeek-plugin"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+test = false
+doctest = false
+
+[features]
+default = ["macros"]
+
+## Enables macros for exposing Rust functions and types to Zeek.
+macros = ["dep:zeek-macros"]
+
+## Enables serde integration.
+serde = ["zeek-ffi/serde"]
+
+[dependencies]
+document-features = "0.2.12"
+zeek-ffi = { workspace = true }
+zeek-macros = { workspace = true, optional = true }
+
+[lints]
+workspace = true
+
+[workspace]
+members = [
+  "zeek-build",
+  "zeek-dist",
+  "zeek-ffi",
+  "zeek-macros",
+  "zeek-macros-impl",
+  "zeek-ffi/tests/zeek-ffi-test-runner",
+  "zeek-ffi/tests/zeek-ffi-test-plugin",
+  "xtask",
+]
+
+[workspace.dependencies]
+anyhow = "1.0.102"
+cargo_metadata = "0.23.1"
+cargo_toml = "1.0.1"
+cargo-emit = "0.2.1"
+clap = { version = "4.6.1", features = ["derive", "help", "std"], default-features = false }
+ctor = "1.0.7"
+cxx = { version = "1.0.194", features = ["c++20"] }
+cxx-build = "1.0.192"
+ipnetwork = { version = "0.21.1", default-features = false }
+num-traits = "0.2.19"
+ordered-float = { version = "5.3.0" }
+proc-macro-crate = "3"
+proc-macro2 = "1"
+proptest = { version = "1.11.0" }
+quote = "1"
+serde = { version = "1.0.228", features = ["derive"] }
+slotmap = "1.1.1"
+syn = { version = "3", features = ["full", "parsing", "visit"] }
+thiserror = "2.0.18"
+time = { version = "0.3.47" }
+zeek-ffi = { path = "zeek-ffi" }
+zeek-ffi-test-plugin = { path = "zeek-ffi/tests/zeek-ffi-test-plugin" }
+zeek-macros = { path = "zeek-macros" }
+zeek-macros-impl = { path = "zeek-macros-impl" }
+
+[workspace.lints.clippy]
+clone_on_ref_ptr = "deny"
+ignored_unit_patterns = "deny"
+missing_panics_doc = "allow"
+needless_doctest_main = "allow"
+pedantic = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+unwrap_used = "deny"

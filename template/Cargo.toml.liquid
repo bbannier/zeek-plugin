@@ -1,0 +1,24 @@
+[package]
+name = "{{ project-name }}"
+edition = "2024"
+publish = false
+{%- if description != "" %}
+description = "{{ description }}"
+{%- endif %}
+
+[package.metadata.zeek_plugin]
+scripts = ["scripts/module_docs.zeek"]
+
+[lib]
+crate-type = ["dylib"]
+test = false
+doctest = false
+
+[dependencies]
+zeek-plugin = { git = "https://github.com/bbannier/zeek-plugin" }
+
+[build-dependencies]
+zeek-build = { git = "https://github.com/bbannier/zeek-plugin" }
+
+[workspace]
+members = [".xtask"]
