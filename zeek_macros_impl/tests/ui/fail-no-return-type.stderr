@@ -1,0 +1,5 @@
+error: bif functions must have a return type
+ --> tests/ui/fail-no-return-type.rs:4:5
+  |
+4 | pub fn bad() {}
+  |     ^^

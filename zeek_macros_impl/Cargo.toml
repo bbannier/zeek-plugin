@@ -1,0 +1,22 @@
+[package]
+name = "zeek_macros_impl"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro-crate = "3"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+
+[dev-dependencies]
+trybuild = "1"
+zeek-ffi = { path = "../../vendor/zeek-more-serializers/rust/vendor/zeek-ffi" }
+zeek_macros = { path = "../zeek_macros" }
+
+[lints]
+workspace = true

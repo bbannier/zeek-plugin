@@ -3,6 +3,10 @@ name = "zeek"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+test = false
+doctest = false
+
 [features]
 default = ["macros"]
 
@@ -10,22 +14,28 @@ default = ["macros"]
 macros = ["dep:zeek_macros"]
 
 [dependencies]
-zeek_macros = { path = "../crates/zeek_macros", optional = true }
-zeek_build = { path = "../crates/zeek_build" }
-zeek-ffi = { path = "../vendor/zeek-more-serializers/rust/vendor/zeek-ffi/" }
 document-features = "0.2.12"
+zeek-ffi = { path = "../vendor/zeek-more-serializers/rust/vendor/zeek-ffi/" }
+zeek_macros = { path = "zeek_macros", optional = true }
 
 [lints]
 workspace = true
 
 [workspace]
-# TODO(bbannier): Absorb above zeek* crates into this workspace.
+members = [
+  "zeek_build",
+  "zeek_macros",
+  "zeek_macros_impl",
+]
+
+[workspace.dependencies]
+zeek_macros_impl = { path = "zeek_macros_impl" }
 
 [workspace.lints.clippy]
-pedantic = { level = "deny", priority = -1 }
-needless_doctest_main = "allow"
-missing_panics_doc = "allow"
-unwrap_used = "deny"
-ignored_unit_patterns = "deny"
 clone_on_ref_ptr = "deny"
+ignored_unit_patterns = "deny"
+missing_panics_doc = "allow"
+needless_doctest_main = "allow"
+pedantic = { level = "deny", priority = -1 }
 redundant_clone = "deny"
+unwrap_used = "deny"
