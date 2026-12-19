@@ -10,7 +10,7 @@ doctest = false
 
 [dependencies]
 zeek_macros_impl = { workspace = true}
-zeek-ffi = { path = "../../vendor/zeek-more-serializers/rust/vendor/zeek-ffi", features = [], default-features = false }
+zeek-ffi = { workspace = true, features = [], default-features = false }
 
 [lints]
 workspace = true

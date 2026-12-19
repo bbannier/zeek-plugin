@@ -15,8 +15,8 @@ syn = { version = "2", features = ["full"] }
 
 [dev-dependencies]
 trybuild = "1"
-zeek-ffi = { path = "../../vendor/zeek-more-serializers/rust/vendor/zeek-ffi" }
-zeek_macros = { path = "../zeek_macros" }
+zeek-ffi = { workspace = true }
+zeek_macros = { workspace = true }
 
 [lints]
 workspace = true
