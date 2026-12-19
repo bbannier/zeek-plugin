@@ -9,9 +9,7 @@ test = false
 doctest = false
 
 [dependencies]
-# zeek = { path = "/Users/bbannier/src/zeek-datasketches/zeek" }
-zeek_macros = { path = "/Users/bbannier/src/zeek-datasketches/crates/zeek_macros"}
-zeek-ffi = { path = "/Users/bbannier/src/zeek-datasketches/vendor/zeek-more-serializers/rust/vendor/zeek-ffi" }
+zeek = { path = "/Users/bbannier/src/zeek-datasketches/zeek" }
 
 [workspace]
 members = [".xtask"]
