@@ -36,15 +36,15 @@ fn main() -> Result<()> {
             output,
             debug,
         } => {
-            let default = zeek_xtask::dist_dir()?;
-            zeek_xtask::dist(
+            let default = zeek_dist::dist_dir()?;
+            zeek_dist::dist(
                 plugin.as_deref(),
                 output.as_deref().unwrap_or(&default),
                 debug,
             )
         }
         Command::DistDir => {
-            let dir = zeek_xtask::dist_dir()?;
+            let dir = zeek_dist::dist_dir()?;
             println!("{}", dir.display());
             Ok(())
         }
