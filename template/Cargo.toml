@@ -12,13 +12,13 @@ test = false
 doctest = false
 
 [dependencies]
-zeek = { path = "/Users/bbannier/src/zeek-datasketches/zeek" }
+zeek = { git = "https://github.com/bbannier/zeek-plugin" }
 
 [workspace]
 members = [".xtask"]
 
 [build-dependencies]
-zeek-build = { version = "0.1.0", path = "/Users/bbannier/src/zeek-datasketches/zeek" }
+zeek-build = { git = "https://github.com/bbannier/zeek-plugin" }
 
 [package.metadata.zeek_plugin]
 scripts = ["scripts/module_docs.zeek"]
