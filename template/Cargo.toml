@@ -1,0 +1,9 @@
+[package]
+name = "{{ project-name }}"
+edition = "2024"
+authors = ["{{ authors }}"]
+
+[lib]
+crate-type = ["dylib"]
+test = false
+doctest = false
