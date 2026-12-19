@@ -39,7 +39,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y cmake g++ libssl-dev libpcap-dev
+          apt-get install -y cmake g++ libssl-dev libpcap-dev curl
       - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
         with:
           channel: stable
@@ -64,7 +64,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y cmake g++ libssl-dev libpcap-dev
+          apt-get install -y cmake g++ libssl-dev libpcap-dev curl
       - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
         with:
           channel: stable
