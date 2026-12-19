@@ -30,9 +30,5 @@ proptest = ["dep:proptest"]
 cargo-emit = { workspace = true }
 cxx-build = { workspace = true }
 
-[lints.clippy]
-pedantic = { level = "deny", priority = -1 }
-unwrap_used = "deny"
-ignored_unit_patterns = "deny"
-clone_on_ref_ptr = "deny"
-redundant_clone = "deny"
+[lints]
+workspace = true
