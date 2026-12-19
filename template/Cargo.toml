@@ -16,3 +16,6 @@ members = [".xtask"]
 
 [build-dependencies]
 zeek_build = { version = "0.1.0", path = "/Users/bbannier/src/zeek-datasketches/crates/zeek_build" }
+
+[package.metadata.zeek_plugin]
+scripts = ["scripts/module_docs.zeek"]
