@@ -27,6 +27,8 @@ members = [
   "zeek-ffi",
   "zeek_macros",
   "zeek_macros_impl",
+  "zeek-ffi/tests/runner",
+  "zeek-xtask",
 ]
 
 [workspace.dependencies]

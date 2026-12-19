@@ -1,0 +1,473 @@
+//! Generate a Zeek `__load__.zeek` script from `#[bif("...")]` annotations in Rust source files.
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write,
+    fs,
+    path::Path,
+};
+
+use anyhow::Result;
+use cargo_metadata::MetadataCommand;
+use syn::{FnArg, ItemFn, ItemStruct, Pat, ReturnType, Type, visit::Visit};
+
+/// Generate a `__load__.zeek` script from Rust declarations.
+///
+/// # Errors
+///
+/// Returns an error if the package cannot be found or contains no bif functions.
+pub fn gen_load(package: Option<&str>, out_path: &Path) -> Result<()> {
+    let package = package.map_or_else(super::default_plugin, |p| Ok(p.to_owned()))?;
+    let metadata = MetadataCommand::new().no_deps().exec()?;
+    let pkg = metadata
+        .workspace_packages()
+        .into_iter()
+        .find(|p| *p.name == *package)
+        .ok_or_else(|| anyhow::anyhow!("unknown package '{package}'"))?;
+    let pkg_dir = pkg
+        .manifest_path
+        .parent()
+        .ok_or_else(|| anyhow::anyhow!("no parent for manifest"))?;
+    let src_dir = pkg_dir.join("src");
+
+    gen_load_from(src_dir.as_std_path(), out_path)
+}
+
+fn gen_load_from(src_dir: &Path, out_path: &Path) -> Result<()> {
+    let mut bifs = Vec::new();
+    let mut records = Vec::new();
+
+    let paths: BTreeSet<_> = fs::read_dir(src_dir)?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|e| e == "rs"))
+        .collect();
+
+    for path in &paths {
+        let source = fs::read_to_string(path)?;
+        let file = syn::parse_file(&source)?;
+        let mut visitor = BifVisitor::default();
+        visitor.visit_file(&file);
+        bifs.extend(visitor.bifs);
+        records.extend(visitor.records);
+    }
+
+<<<<<<< HEAD
+    let mut by_module: BTreeMap<&str, Vec<&BifDecl>> = BTreeMap::new();
+=======
+    let mut bifs_by_module: BTreeMap<&str, Vec<&BifDecl>> = BTreeMap::new();
+>>>>>>> f8bb5cf (xtask: Support for exported records in xtask)
+    for bif in &bifs {
+        let module = bif.zeek_name.rsplit_once("::").map_or("GLOBAL", |(m, _)| m);
+        bifs_by_module.entry(module).or_default().push(bif);
+    }
+
+    let mut records_by_module: BTreeMap<&str, Vec<&RecordDecl>> = BTreeMap::new();
+    for rec in &records {
+        let module = rec.zeek_name.rsplit_once("::").map_or("GLOBAL", |(m, _)| m);
+        records_by_module.entry(module).or_default().push(rec);
+    }
+
+    let all_modules: BTreeSet<&str> = bifs_by_module
+        .keys()
+        .chain(records_by_module.keys())
+        .copied()
+        .collect();
+
+    let mut output = String::new();
+    for module in &all_modules {
+        writeln!(output, "module {module};\n")?;
+        writeln!(output, "export {{")?;
+
+        if let Some(recs) = records_by_module.get(module) {
+            for rec in recs {
+                write_record_decl(&mut output, rec)?;
+            }
+        }
+
+        if let Some(decls) = bifs_by_module.get(module) {
+            for decl in decls {
+                write_bif_decl(&mut output, decl)?;
+            }
+        }
+
+        writeln!(output, "}}")?;
+    }
+
+    if let Some(parent) = out_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(out_path, output)?;
+    Ok(())
+}
+
+fn write_doc_lines(output: &mut String, lines: &[String], indent: &str) -> std::fmt::Result {
+    for line in lines {
+        let trimmed = line.strip_prefix(' ').unwrap_or(line);
+        writeln!(output, "{indent}## {trimmed}")?;
+    }
+    Ok(())
+}
+
+fn write_record_decl(output: &mut String, rec: &RecordDecl) -> std::fmt::Result {
+    let type_name = rec
+        .zeek_name
+        .rsplit_once("::")
+        .map_or(rec.zeek_name.as_str(), |(_, n)| n);
+    let has_doc = !rec.doc.is_empty();
+    if has_doc {
+        writeln!(output)?;
+        write_doc_lines(output, &rec.doc, "\t")?;
+    }
+    writeln!(output, "\ttype {type_name}: record {{")?;
+    for field in &rec.fields {
+        let optional = if field.optional { " &optional" } else { "" };
+        write_doc_lines(output, &field.doc, "\t\t")?;
+        writeln!(
+            output,
+            "\t\t{name}: {ty}{optional};",
+            name = field.name,
+            ty = field.zeek_type,
+        )?;
+    }
+    writeln!(output, "\t}};")?;
+    if has_doc {
+        writeln!(output)?;
+    }
+    Ok(())
+}
+
+fn write_bif_decl(output: &mut String, decl: &BifDecl) -> std::fmt::Result {
+    let has_doc = !decl.doc.is_empty();
+    if has_doc {
+        writeln!(output)?;
+        write_doc_lines(output, &decl.doc, "\t")?;
+    }
+    let func_name = decl
+        .zeek_name
+        .rsplit_once("::")
+        .map_or(decl.zeek_name.as_str(), |(_, f)| f);
+    let params: Vec<String> = decl
+        .params
+        .iter()
+        .map(|(name, ty)| format!("{name}: {ty}"))
+        .collect();
+    writeln!(
+        output,
+        "\tglobal {func_name}: function({params}): {ret};",
+        params = params.join(", "),
+        ret = decl.ret_type,
+    )?;
+    if has_doc {
+        writeln!(output)?;
+    }
+    Ok(())
+}
+
+struct BifDecl {
+    zeek_name: String,
+    doc: Vec<String>,
+    params: Vec<(String, String)>,
+    ret_type: String,
+}
+
+struct RecordFieldDecl {
+    name: String,
+    doc: Vec<String>,
+    zeek_type: String,
+    optional: bool,
+}
+
+struct RecordDecl {
+    zeek_name: String,
+    doc: Vec<String>,
+    fields: Vec<RecordFieldDecl>,
+}
+
+#[derive(Default)]
+struct BifVisitor {
+    aliases: BTreeMap<String, Type>,
+    bifs: Vec<BifDecl>,
+    records: Vec<RecordDecl>,
+}
+
+impl<'ast> Visit<'ast> for BifVisitor {
+    fn visit_item_type(&mut self, item: &'ast syn::ItemType) {
+        self.aliases
+            .insert(item.ident.to_string(), (*item.ty).clone());
+        syn::visit::visit_item_type(self, item);
+    }
+
+    fn visit_item_struct(&mut self, strukt: &'ast ItemStruct) {
+        let Some(zeek_name) = extract_record_name(strukt) else {
+            return;
+        };
+
+        let syn::Fields::Named(named) = &strukt.fields else {
+            return;
+        };
+
+        let fields = named
+            .named
+            .iter()
+            .filter_map(|f| {
+                let name = f.ident.as_ref()?.to_string();
+                let doc = extract_field_doc_lines(f);
+                let (inner_ty, optional) = if let Some(inner) = extract_option_inner(&f.ty) {
+                    (inner, true)
+                } else {
+                    (&f.ty, false)
+                };
+                let zeek_type = rust_return_type_to_zeek(inner_ty, &self.aliases);
+                Some(RecordFieldDecl {
+                    name,
+                    doc,
+                    zeek_type,
+                    optional,
+                })
+            })
+            .collect();
+
+        let doc = extract_struct_doc_lines(strukt);
+
+        self.records.push(RecordDecl {
+            zeek_name,
+            doc,
+            fields,
+        });
+    }
+
+    fn visit_item_fn(&mut self, func: &'ast ItemFn) {
+        let Some(zeek_name) = extract_bif_name(func) else {
+            return;
+        };
+
+        let params: Vec<(String, String)> = func
+            .sig
+            .inputs
+            .iter()
+            .filter_map(|arg| {
+                let FnArg::Typed(pat_ty) = arg else {
+                    return None;
+                };
+                let name = match pat_ty.pat.as_ref() {
+                    Pat::Ident(p) => p.ident.to_string(),
+                    _ => return None,
+                };
+                let zeek_ty = rust_type_to_zeek(&pat_ty.ty, &self.aliases);
+                Some((name, zeek_ty))
+            })
+            .collect();
+
+        let ret_type = match &func.sig.output {
+            ReturnType::Default => "bool".to_string(),
+            ReturnType::Type(_, ty) => rust_return_type_to_zeek(ty, &self.aliases),
+        };
+
+        let doc = extract_doc_lines(func);
+
+        self.bifs.push(BifDecl {
+            zeek_name,
+            doc,
+            params,
+            ret_type,
+        });
+    }
+}
+
+fn extract_doc_lines(func: &ItemFn) -> Vec<String> {
+    extract_attr_doc_lines(&func.attrs)
+}
+
+fn extract_record_name(strukt: &ItemStruct) -> Option<String> {
+    for attr in &strukt.attrs {
+        let path = attr.path();
+        let segments: Vec<_> = path.segments.iter().map(|s| s.ident.to_string()).collect();
+        let segs: Vec<&str> = segments.iter().map(String::as_str).collect();
+        let is_record = matches!(segs.as_slice(), ["record"] | ["zeek_macros", "record"]);
+        if !is_record {
+            continue;
+        }
+        if let syn::Meta::List(list) = &attr.meta {
+            let name: syn::LitStr = syn::parse2(list.tokens.clone()).ok()?;
+            return Some(name.value());
+        }
+    }
+    None
+}
+
+fn extract_attr_doc_lines(attrs: &[syn::Attribute]) -> Vec<String> {
+    attrs
+        .iter()
+        .filter_map(|attr| {
+            if !attr.path().is_ident("doc") {
+                return None;
+            }
+            if let syn::Meta::NameValue(nv) = &attr.meta
+                && let syn::Expr::Lit(syn::ExprLit {
+                    lit: syn::Lit::Str(s),
+                    ..
+                }) = &nv.value
+            {
+                return Some(s.value());
+            }
+            None
+        })
+        .collect()
+}
+
+fn extract_struct_doc_lines(strukt: &ItemStruct) -> Vec<String> {
+    extract_attr_doc_lines(&strukt.attrs)
+}
+
+fn extract_field_doc_lines(field: &syn::Field) -> Vec<String> {
+    extract_attr_doc_lines(&field.attrs)
+}
+
+fn extract_bif_name(func: &ItemFn) -> Option<String> {
+    for attr in &func.attrs {
+        let path = attr.path();
+        let segments: Vec<_> = path.segments.iter().map(|s| s.ident.to_string()).collect();
+        let segs: Vec<&str> = segments.iter().map(String::as_str).collect();
+        let is_bif = matches!(segs.as_slice(), ["bif"] | ["zeek_macros", "bif"]);
+        if !is_bif {
+            continue;
+        }
+        if let syn::Meta::List(list) = &attr.meta {
+            let name: syn::LitStr = syn::parse2(list.tokens.clone()).ok()?;
+            return Some(name.value());
+        }
+    }
+    None
+}
+
+fn base_type_name(ty: &Type) -> String {
+    let s = quote_type(ty);
+    let without_generics = s.split('<').next().unwrap_or(&s);
+    without_generics
+        .rsplit("::")
+        .next()
+        .unwrap_or(without_generics)
+        .to_string()
+}
+
+fn quote_type(ty: &Type) -> String {
+    use quote::ToTokens;
+    ty.to_token_stream().to_string().replace(' ', "")
+}
+
+// Resolve `type Foo = Bar<Baz>` aliases collected from the same file.
+fn resolve_type<'a>(ty: &'a Type, aliases: &'a BTreeMap<String, Type>) -> &'a Type {
+    if let Type::Path(p) = ty
+        && p.path.segments.len() == 1
+        && p.path.segments[0].arguments.is_none()
+        && let Some(resolved) = aliases.get(&p.path.segments[0].ident.to_string())
+    {
+        return resolved;
+    }
+    ty
+}
+
+// Map Rust parameter types to Zeek: u8/u32/u64 -> count, i64 -> int, f64 -> double,
+// Val -> any, Opaque<T> -> opaque of T.
+fn rust_type_to_zeek(ty: &Type, aliases: &BTreeMap<String, Type>) -> String {
+    let ty = resolve_type(ty, aliases);
+    match ty {
+        Type::Reference(r) => rust_type_to_zeek(&r.elem, aliases),
+        Type::Slice(s) => {
+            let inner = rust_type_to_zeek(&s.elem, aliases);
+            format!("vector of {inner}")
+        }
+        Type::Path(_) => {
+            let name = base_type_name(ty);
+            match name.as_str() {
+                "u8" | "u16" | "u32" | "u64" => "count".to_string(),
+                "i8" | "i16" | "i32" | "i64" => "int".to_string(),
+                "f64" => "double".to_string(),
+                "bool" => "bool".to_string(),
+                "Val" => "any".to_string(),
+                "str" | "Cow" | "Bytes" | "String" => "string".to_string(),
+                "Addr" => "addr".to_string(),
+                "Subnet" => "subnet".to_string(),
+                "Duration" => "interval".to_string(),
+                "OffsetDateTime" => "time".to_string(),
+                "Opaque" => {
+                    let inner = extract_opaque_inner(ty, aliases);
+                    format!("opaque of {inner}")
+                }
+                "Vec" => {
+                    let inner = extract_option_inner(ty)
+                        .map_or_else(|| "any".to_string(), |t| rust_type_to_zeek(t, aliases));
+                    format!("vector of {inner}")
+                }
+                other => other.to_string(),
+            }
+        }
+        _ => "any".to_string(),
+    }
+}
+
+fn rust_return_type_to_zeek(ty: &Type, aliases: &BTreeMap<String, Type>) -> String {
+    let ty = resolve_type(ty, aliases);
+    let name = base_type_name(ty);
+    match name.as_str() {
+        "bool" => "bool".to_string(),
+        "f64" => "double".to_string(),
+        "i8" | "i16" | "i32" | "i64" => "int".to_string(),
+        "u8" | "u16" | "u32" | "u64" => "count".to_string(),
+        "Bytes" | "String" => "string".to_string(),
+        "Vec" => {
+            let inner = extract_option_inner(ty).map_or_else(
+                || "any".to_string(),
+                |t| rust_return_type_to_zeek(t, aliases),
+            );
+            format!("vector of {inner}")
+        }
+        "Addr" => "addr".to_string(),
+        "Subnet" => "subnet".to_string(),
+        "Duration" => "interval".to_string(),
+        "OffsetDateTime" => "time".to_string(),
+        "Opaque" => {
+            let inner = extract_opaque_inner(ty, aliases);
+            format!("opaque of {inner}")
+        }
+        "Option" => {
+            if let Some(inner) = extract_option_inner(ty) {
+                rust_return_type_to_zeek(inner, aliases)
+            } else {
+                "any".to_string()
+            }
+        }
+        other => other.to_string(),
+    }
+}
+
+fn extract_opaque_inner(ty: &Type, aliases: &BTreeMap<String, Type>) -> String {
+    if let Type::Path(p) = unwrap_reference(ty)
+        && let Some(seg) = p.path.segments.last()
+        && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
+        && let Some(syn::GenericArgument::Type(inner)) = args.args.first()
+    {
+        let resolved = resolve_type(inner, aliases);
+        return base_type_name(resolved);
+    }
+    "unknown".to_string()
+}
+
+fn extract_option_inner(ty: &Type) -> Option<&Type> {
+    if let Type::Path(p) = ty
+        && let Some(seg) = p.path.segments.last()
+        && let syn::PathArguments::AngleBracketed(args) = &seg.arguments
+        && let Some(syn::GenericArgument::Type(inner)) = args.args.first()
+    {
+        return Some(inner);
+    }
+    None
+}
+
+fn unwrap_reference(ty: &Type) -> &Type {
+    match ty {
+        Type::Reference(r) => &r.elem,
+        other => other,
+    }
+}
