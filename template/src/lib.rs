@@ -23,7 +23,7 @@ pub enum OverflowPolicy {
 }
 
 /// Wrapper for a `count &optional`.
-#[zeek::record("{{ zeek_module_name }}::MaybeDouble")]
+#[zeek::record("{{ zeek_module_name }}::MaybeCount")]
 pub struct MaybeCount {
     /// The value.
     value: Option<u64>,
