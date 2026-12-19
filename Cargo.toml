@@ -57,7 +57,7 @@ cargo_metadata = "0.23.1"
 cargo_toml = "1.0.1"
 clap = { version = "4.6.1", features = ["derive", "help", "std"], default-features = false }
 quote = "1"
-syn = { version = "2", features = ["full", "parsing", "visit"] }
+syn = { version = "3", features = ["full", "parsing", "visit"] }
 
 [workspace.lints.clippy]
 clone_on_ref_ptr = "deny"
