@@ -5,3 +5,8 @@ no_workspace = true
 type = "string"
 prompt = "Project description (optional)"
 default = ""
+
+[placeholders.zeek_module_name]
+type = "string"
+prompt = "Zeek module name (optional)"
+default = "myplugin"

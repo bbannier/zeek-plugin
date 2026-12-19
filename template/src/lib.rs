@@ -1,7 +1,7 @@
 zeek::plugin!(sum);
 
 /// Add two `count` values according to the given `OverflowPolicy`.
-#[zeek::bif("myplugin::sum")]
+#[zeek::bif("{{ zeek_module_name }}::sum")]
 pub fn sum(a: u64, b: u64, policy: OverflowPolicy) -> MaybeCount {
     let value = match policy {
         OverflowPolicy::Check => a.checked_add(b),
@@ -12,7 +12,7 @@ pub fn sum(a: u64, b: u64, policy: OverflowPolicy) -> MaybeCount {
 }
 
 /// Policy for handling overflows.
-#[zeek::enum_("myplugin::OverflowPolicy")]
+#[zeek::enum_("{{ zeek_module_name }}::OverflowPolicy")]
 pub enum OverflowPolicy {
     /// Reject overflows.
     Check,
@@ -23,7 +23,7 @@ pub enum OverflowPolicy {
 }
 
 /// Wrapper for a `count &optional`.
-#[zeek::record("myplugin::MaybeDouble")]
+#[zeek::record("{{ zeek_module_name }}::MaybeDouble")]
 pub struct MaybeCount {
     /// The value.
     value: Option<u64>,

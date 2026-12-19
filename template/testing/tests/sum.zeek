@@ -2,7 +2,7 @@
 #
 # @TEST-EXEC: zeek %INPUT
 
-module myplugin;
+module {{ zeek_module_name }};
 
 const MAX_COUNT = 18446744073709551615;
 
