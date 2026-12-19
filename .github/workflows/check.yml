@@ -12,7 +12,8 @@ env:
   # For setup-rust
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   test:
