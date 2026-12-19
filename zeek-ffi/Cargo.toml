@@ -6,6 +6,7 @@ edition = "2024"
 [lib]
 crate-type = ["rlib", "staticlib"]
 test = false
+doctest = false
 
 [dependencies]
 cxx = { workspace = true }
