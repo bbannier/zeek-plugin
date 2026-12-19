@@ -9,7 +9,7 @@ use syn::{
 mod plugin_macro;
 
 pub(crate) fn macros_path() -> proc_macro2::TokenStream {
-    match crate_name("zeek") {
+    match crate_name("zeek-plugin") {
         Ok(FoundCrate::Itself) => return quote!(crate::macros),
         Ok(FoundCrate::Name(n)) => {
             let ident = format_ident!("{}", n);
