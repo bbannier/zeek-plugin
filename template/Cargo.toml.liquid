@@ -6,6 +6,9 @@ publish = false
 description = "{{ description }}"
 {%- endif %}
 
+[package.metadata.zeek_plugin]
+scripts = ["scripts/module_docs.zeek"]
+
 [lib]
 crate-type = ["dylib"]
 test = false
@@ -14,11 +17,8 @@ doctest = false
 [dependencies]
 zeek-plugin = { git = "https://github.com/bbannier/zeek-plugin" }
 
-[workspace]
-members = [".xtask"]
-
 [build-dependencies]
 zeek-build = { git = "https://github.com/bbannier/zeek-plugin" }
 
-[package.metadata.zeek_plugin]
-scripts = ["scripts/module_docs.zeek"]
+[workspace]
+members = [".xtask"]
