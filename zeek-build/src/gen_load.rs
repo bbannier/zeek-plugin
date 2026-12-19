@@ -33,7 +33,7 @@ pub fn gen_load(out_path: &Path) -> Result<()> {
     let macro_crates: BTreeSet<String> = pkg
         .dependencies
         .iter()
-        .filter(|d| matches!(d.name.as_str(), "zeek" | "zeek_macros"))
+        .filter(|d| matches!(d.name.as_str(), "zeek" | "zeek-macros"))
         .map(|d| d.rename.as_ref().unwrap_or(&d.name).replace('-', "_"))
         .collect();
 
