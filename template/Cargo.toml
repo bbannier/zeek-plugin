@@ -1,5 +1,6 @@
 [package]
-name = "{{project-name}}"
+# name = "foo"
+name = "foo"
 edition = "2024"
 publish = false
 
@@ -7,3 +8,14 @@ publish = false
 crate-type = ["dylib"]
 test = false
 doctest = false
+
+[dependencies]
+# zeek = { path = "/Users/bbannier/src/zeek-datasketches/zeek" }
+zeek_macros = { path = "/Users/bbannier/src/zeek-datasketches/crates/zeek_macros"}
+zeek-ffi = { path = "/Users/bbannier/src/zeek-datasketches/vendor/zeek-more-serializers/rust/vendor/zeek-ffi" }
+
+[workspace]
+members = [".xtask"]
+
+[build-dependencies]
+zeek_build = { version = "0.1.0", path = "../../crates/zeek_build" }

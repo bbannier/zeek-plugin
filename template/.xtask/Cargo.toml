@@ -1,0 +1,7 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+zeek-xtask = { path = "/Users/bbannier/src/zeek-datasketches/vendor/zeek-more-serializers/rust/vendor/zeek-xtask" }
