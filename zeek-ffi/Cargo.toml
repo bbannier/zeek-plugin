@@ -8,17 +8,17 @@ crate-type = ["rlib", "staticlib"]
 test = false
 
 [dependencies]
-cxx = { version = "1.0.194", features = ["c++20"] }
-derivative = "2.2.0"
-ipnetwork = { version = "0.21.1", default-features = false, features = ["serde"] }
-num-traits = "0.2.19"
-ordered-float = { version = "5.3.0", features = ["serde"] }
-proptest = { version = "1.11.0", optional = true }
-serde = { version = "1.0.228", features = ["derive"], optional = true }
-serde_with = { version = "3.20.0", optional = true, features = ["macros", "std"], default-features = false }
-slotmap = "1.1.1"
-thiserror = "2.0.18"
-time = { version = "0.3.47", features = ["serde"] }
+cxx = { workspace = true }
+derivative = { workspace = true }
+ipnetwork = { workspace = true }
+num-traits = { workspace = true }
+ordered-float = { workspace = true }
+proptest = { workspace = true, optional = true }
+serde = { workspace = true, optional = true }
+serde_with = { workspace = true, optional = true }
+slotmap = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
 
 [features]
 default = ["serde"]
@@ -27,8 +27,8 @@ corrosion = []
 proptest = ["dep:proptest"]
 
 [build-dependencies]
-cargo-emit = "0.2.1"
-cxx-build = "1.0.192"
+cargo-emit = { workspace = true }
+cxx-build = { workspace = true }
 
 [lints.clippy]
 pedantic = { level = "deny", priority = -1 }

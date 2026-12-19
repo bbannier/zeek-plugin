@@ -4,11 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.102"
-cargo_metadata = "0.23.1"
-cargo_toml = "1.0.1"
-clap = { version = "4.6.1", features = ["derive", "help", "std"], default-features = false }
-serde = { version = "1.0.229", features = ["serde_derive"] }
+anyhow = { workspace = true }
+cargo_metadata = { workspace = true }
+cargo_toml = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
 
 [lints]
 workspace = true

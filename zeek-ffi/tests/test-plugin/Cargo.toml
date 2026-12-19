@@ -5,10 +5,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-ctor = "1.0.7"
-cxx = { version = "1.0.194", features = ["c++20"] }
-proptest = { version = "1.11.0" }
-zeek-ffi = { path = "../..", features = ["proptest"] }
+ctor = { workspace = true }
+cxx = { workspace = true }
+proptest = { workspace = true }
+zeek-ffi = { workspace = true, features = ["proptest"] }
 
 [build-dependencies]
 cargo-emit = "0.2.1"
