@@ -17,4 +17,4 @@ zeek-ffi = { path = "/Users/bbannier/src/zeek-datasketches/vendor/zeek-more-seri
 members = [".xtask"]
 
 [build-dependencies]
-zeek_build = { version = "0.1.0", path = "../../crates/zeek_build" }
+zeek_build = { version = "0.1.0", path = "/Users/bbannier/src/zeek-datasketches/crates/zeek_build" }
