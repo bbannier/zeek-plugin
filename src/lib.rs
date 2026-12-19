@@ -18,4 +18,4 @@ pub mod macros {
 pub use zeek_ffi as ffi;
 
 #[doc(inline)]
-pub use zeek_ffi::Val;
+pub use zeek_ffi::{Opaque, Val};
