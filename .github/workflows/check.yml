@@ -44,8 +44,6 @@ jobs:
         with:
           channel: stable
           bins: cargo-hack
-      - name: Clippy
-        run: cargo hack clippy --feature-powerset --workspace
       - name: Test
         run: cargo hack test --feature-powerset --workspace
       - name: Docs
@@ -70,4 +68,7 @@ jobs:
           channel: stable
           bins: cargo-hack
           components: clippy,rustfmt
+      - name: Fix up Git permissions
+        run: |
+          git config --global --add safe.directory ${{ github.workspace }}
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2
