@@ -20,10 +20,10 @@ serde = { workspace = true, optional = true }
 serde_with = { workspace = true, optional = true }
 slotmap = { workspace = true }
 thiserror = { workspace = true }
-time = { workspace = true }
+time = { workspace = true, default-features = false }
 
 [features]
-default = ["serde"]
+default = []
 serde = ["dep:serde", "dep:serde_with"]
 corrosion = []
 proptest = ["dep:proptest"]
