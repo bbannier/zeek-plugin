@@ -26,13 +26,15 @@ fn main() -> Result<()> {
                 .join("examples");
 
             for d in std::fs::read_dir(examples_dir)? {
-                assert!(
-                    Command::new("cargo")
-                        .arg("t")
-                        .current_dir(d?.path())
-                        .status()?
-                        .success()
-                );
+                let d = d?;
+                Command::new("cargo")
+                    .arg("t")
+                    .current_dir(d.path())
+                    .status()?
+                    .success()
+                    .ok_or_else(|| {
+                        anyhow!("failed to run example test for {}", d.path().display())
+                    })?;
             }
         }
     }
