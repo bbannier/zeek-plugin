@@ -24,7 +24,7 @@ time = { workspace = true, default-features = false }
 
 [features]
 default = []
-serde = ["dep:serde", "dep:serde_with"]
+serde = ["dep:serde", "dep:serde_with", "ipnetwork/serde", "ordered-float/serde", "time/serde"]
 corrosion = []
 proptest = ["dep:proptest"]
 
