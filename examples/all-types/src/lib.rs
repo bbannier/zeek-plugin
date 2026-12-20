@@ -12,6 +12,7 @@ zeek_plugin::plugin!(
     int_to_string,
     double_to_string,
     enum_to_string,
+    enum_to_string_,
     string_to_string,
     port_to_string,
     addr_to_string,
@@ -26,6 +27,7 @@ zeek_plugin::plugin!(
     record_to_string,
     opaque_to_string,
     make_opaque,
+    make_record,
 );
 
 #[zeek_plugin::bif("all_types::bool_to_string")]
@@ -48,9 +50,21 @@ fn double_to_string(x: f64) -> Bytes<'static> {
     display(x)
 }
 
+#[derive(Debug)]
+#[zeek_plugin::enum_("all_types::Enum")]
+enum Enum {
+    A,
+    B,
+}
+
 #[zeek_plugin::bif("all_types::enum_to_string")]
-fn enum_to_string(x: Val) -> Bytes {
-    // TODO(bbannier): Support passing enums in bifs, currently
+fn enum_to_string(x: Enum) -> Bytes<'static> {
+    display(format!("{x:?}"))
+}
+
+#[zeek_plugin::bif("all_types::enum_to_string_")]
+fn enum_to_string_(x: Val) -> Bytes {
+    // TODO(bbannier): Support passing script-side enums in bifs, currently
     // they are passed as count losing all type information.
     let Val::Count(id) = x else {
         panic!("expected enum")
@@ -172,6 +186,21 @@ fn opaque_to_string(x: &Opaque<u64>) -> Bytes<'static> {
 #[zeek_plugin::bif("all_types::make_opaque")]
 fn make_opaque(x: u64) -> Opaque<u64> {
     Opaque::new(x).expect("could not create opaque")
+}
+
+#[derive(Default)]
+#[zeek_plugin::record("all_types::Record")]
+struct Record {
+    x: u64,
+    y: Option<u64>,
+}
+
+#[zeek_plugin::bif("all_types::make_record")]
+fn make_record(x: u64) -> Record {
+    Record {
+        x,
+        ..Record::default()
+    }
 }
 
 fn display(x: impl std::fmt::Display) -> Bytes<'static> {
