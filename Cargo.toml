@@ -45,7 +45,6 @@ clap = { version = "4.6.1", features = ["derive", "help", "std"], default-featur
 ctor = "1.0.7"
 cxx = { version = "1.0.194", features = ["c++20"] }
 cxx-build = "1.0.192"
-derivative = "2.2.0"
 ipnetwork = { version = "0.21.1", default-features = false }
 num-traits = "0.2.19"
 ordered-float = { version = "5.3.0" }

@@ -1,14 +1,12 @@
 use std::{convert::Infallible, num::TryFromIntError, str::Utf8Error};
 
-use derivative::Derivative;
 use ipnetwork::IpNetworkError;
 use thiserror::Error;
 
 use crate::ffi;
 
 /// Possible errors.
-#[derive(Derivative, Error, Debug)]
-#[derivative(PartialEq)]
+#[derive(PartialEq, Error, Debug)]
 pub enum Error {
     #[error("value tag and contents are inconsistent")]
     InconsistentTagValue,
@@ -87,13 +85,26 @@ pub enum Error {
     Infallible(#[from] Infallible),
 
     #[error("{0}")]
-    CxxException(
-        #[derivative(PartialEq(compare_with = "compare_cxx_exception"))]
-        #[from]
-        cxx::Exception,
-    ),
+    CxxException(CxxError),
 }
 
-fn compare_cxx_exception(a: &cxx::Exception, b: &cxx::Exception) -> bool {
-    a.what() == b.what()
+#[derive(Debug)]
+pub struct CxxError(cxx::Exception);
+
+impl PartialEq for CxxError {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.what() == other.0.what()
+    }
+}
+
+impl std::fmt::Display for CxxError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl From<cxx::Exception> for Error {
+    fn from(e: cxx::Exception) -> Self {
+        Self::CxxException(CxxError(e))
+    }
 }
