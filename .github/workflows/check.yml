@@ -46,6 +46,8 @@ jobs:
           bins: cargo-hack
       - name: Test
         run: cargo hack test --feature-powerset --workspace
+      - name: Examples
+        run: cargo x test-examples
       - name: Docs
         run: cargo doc --no-deps --workspace --all-features
 

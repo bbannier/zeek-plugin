@@ -28,12 +28,13 @@ workspace = true
 [workspace]
 members = [
   "zeek-build",
+  "zeek-dist",
   "zeek-ffi",
   "zeek-macros",
   "zeek-macros-impl",
   "zeek-ffi/tests/zeek-ffi-test-runner",
   "zeek-ffi/tests/zeek-ffi-test-plugin",
-  "zeek-dist",
+  "xtask",
 ]
 
 [workspace.dependencies]
