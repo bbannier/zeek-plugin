@@ -269,11 +269,7 @@ pub enum Val<'a> {
     Set(BTreeSet<Box<[Val<'a>]>>),
     // Serialize tables as vectors since formats like JSON do not support multiple keys.
     Table(
-        // #[cfg_attr(feature = "serde", serde_as(as = "Vec<(_, _)>"))]
-        #[cfg_attr(
-            feature = "serde",
-            serde(with = "serde_with::As::<Vec<(serde_with::Same, serde_with::Same)>>")
-        )]
+        #[cfg_attr(feature = "serde", serde(with = "btreemap_as_vec"))]
         BTreeMap<Box<[Val<'a>]>, Val<'a>>,
     ),
     Pattern {
@@ -629,6 +625,34 @@ impl Subnet {
     #[must_use]
     pub fn prefix(&self) -> u8 {
         self.0.prefix()
+    }
+}
+
+#[cfg(feature = "serde")]
+mod btreemap_as_vec {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer, ser::SerializeSeq};
+    use std::collections::BTreeMap;
+
+    pub(super) fn serialize<S, K, V>(map: &BTreeMap<K, V>, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+        K: Serialize,
+        V: Serialize,
+    {
+        let mut seq = serializer.serialize_seq(Some(map.len()))?;
+        for entry in map {
+            seq.serialize_element(&entry)?;
+        }
+        seq.end()
+    }
+
+    pub(super) fn deserialize<'de, D, K, V>(deserializer: D) -> Result<BTreeMap<K, V>, D::Error>
+    where
+        D: Deserializer<'de>,
+        K: Deserialize<'de> + Ord,
+        V: Deserialize<'de>,
+    {
+        Vec::<(K, V)>::deserialize(deserializer).map(|v| v.into_iter().collect())
     }
 }
 

@@ -16,14 +16,13 @@ num-traits = { workspace = true }
 ordered-float = { workspace = true }
 proptest = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
-serde_with = { workspace = true, optional = true }
 slotmap = { workspace = true }
 thiserror = { workspace = true }
 time = { workspace = true, default-features = false }
 
 [features]
 default = []
-serde = ["dep:serde", "dep:serde_with", "ipnetwork/serde", "ordered-float/serde", "time/serde"]
+serde = ["dep:serde", "ipnetwork/serde", "ordered-float/serde", "time/serde"]
 corrosion = []
 proptest = ["dep:proptest"]
 
